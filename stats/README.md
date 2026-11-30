@@ -1,32 +1,32 @@
-# Portfolio stats · 2026-11-16 → 2026-11-23
+# Portfolio stats · 2026-11-23 → 2026-11-30
 
 **0 page views** in the last 7 days.
 
 ## Most viewed pages
 | Page | Views |
 |---|---|
-| Home | 68 |
-| About | 11 |
-| #WhatIsSexy? — Campaign Shoot | 10 |
-| Fashion Editorial Shoot | 8 |
-| NOVUS | 6 |
-| i-DOLL: K-pop Idol Shoot | 4 |
-| Crunchyroll × Comic Con | 3 |
-| Photography & Videography | 3 |
-| Verve Magazine Design | 2 |
-| Studio Photography: Keibu Keioiba | 2 |
-| Studio Photography: Buldak Ramen | 2 |
-| Chumbak | 2 |
+| Home | 13 |
+| Fashion Editorial Shoot | 3 |
+| NIFT Prospectus — Admissions 2026 | 2 |
 | Shorona: Character Shoot | 2 |
+| #WhatIsSexy? — Campaign Shoot | 2 |
 | Sipwise — Visual Design Internship | 2 |
-| Faredoon's Food Photography | 2 |
+| ECO-Amphi: Emergency Medical Transport | 1 |
+| #WhatIsSexy? | 1 |
+| Sipwise — Founder & CEO Visiting Card | 1 |
+| Sipwise NEO × Axis Max Life — Diwali Gifting | 1 |
+| Titan × Anita Dongre | 1 |
+| Crunchyroll × Comic Con | 1 |
+| Chumbak | 1 |
+| About | 1 |
+| Photography & Videography | 1 |
 
 ## Where visitors came from
 | Source | Visits |
 |---|---|
-| (direct / unknown) | 56 |
-| www.linkedin.com | 54 |
-| com.linkedin.android | 22 |
+| www.linkedin.com | 23 |
+| (direct / unknown) | 9 |
+| com.linkedin.android | 2 |
 
 ## Countries
 | Country | Visits |
@@ -36,10 +36,9 @@
 ## Devices
 | System | Visits |
 |---|---|
-| Android | 52 |
-| macOS | 47 |
-| iOS | 44 |
-| Windows | 40 |
-| Linux | 5 |
+| Android | 12 |
+| macOS | 11 |
+| iOS | 9 |
+| Windows | 4 |
 
 _Full dashboard: https://designwithavi.goatcounter.com · updated automatically every Monday._
