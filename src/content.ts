@@ -672,6 +672,20 @@ export const projects: Project[] = [
     color: "#2b4a6b",
   },
   {
+    title: "Spotify × Converse",
+    category: "Photography & Videography",
+    year: "2026",
+    medium: "screen", // "hands" (made / shot) or "screen" (digital) — for the About page
+    skills: ["Film", "Illustration"],
+    // DRAFT — written from the film itself; check it
+    summary: "An animated brand film: a Spotify playlist sends three friends across the city in Converse.",
+    description: "A 54-second animated film imagining a Spotify × Converse collaboration. It opens on a Spotify library of road-trip and monsoon playlists, then follows the music out into a flat-colour city: a skateboard, a bicycle pedal in a pair of high-tops, a basketball under the afternoon sun, and three friends meeting under a starry sky. It closes on Converse's star.",
+    video: { src: "work/photography-videography/spotify-converse/film.mp4", poster: "work/photography-videography/spotify-converse/poster.webp" },
+    cover: "work/photography-videography/spotify-converse/poster.webp",
+    images: [],
+    color: "#1db954",
+  },
+  {
     title: "Editorial Shoot II",
     category: "Photography & Videography",
     year: "2026",
@@ -715,10 +729,14 @@ export const projects: Project[] = [
     category: "Photography & Videography",
     year: "2026",
     medium: "hands", // "hands" (made / shot) or "screen" (digital) — for the About page
-    skills: ["Photography", "Styling"],
-    // DRAFT — written from the photos alone; check it
-    summary: "Golden-age cinema glamour, reimagined: crimson capes, gilded masks and painted skies.",
-    description: "A fashion photography series that reimagines the glamour of India's talkies era, the early decades of sound cinema, as a set of film stills. Each frame borrows from the studio portraits of the time: dramatic single-source light, painted backdrops and stormy skies, flowing drapes, gilded masks and jewellery, a crimson cape caught mid-turn, and checkered floors straight out of a period set.",
+    skills: ["Photography", "Styling", "Editorial"],
+    team: true,
+    summary: "Five heroines of 1930s Indian cinema, each paired with an artist of her decade, styled and shot as a 32-page fashion magazine.",
+    description:
+      "\"The Escape Issue\": an advanced-styling project that returns to the talkies era, when Indian cinema learned to speak, and dresses five of its heroines for today. " +
+      "Each meets an artist of her decade: Alam Ara meets Frida Kahlo, Devika Rani's princess from Vachan sits for Picasso, the President borrows Elsa Schiaparelli's shoulders, " +
+      "Fearless Nadia trades notes with Wonder Woman, and the Street Singer melts slowly into a Dalí. Styled, shot and laid out as a Harper's Bazaar–style issue " +
+      "(an academic concept, not an official Bazaar publication). Styling & photography team: Aashana, Akash, Avishkar, Jyotsana, Keerti, Sivanandan; models: Janvi Sivanandan, Dhiya Prarambhi, Aashana.",
     cover: "work/photography-videography/talkies-era/07.webp",
     images: [],
     sections: [
@@ -739,6 +757,44 @@ export const projects: Project[] = [
         ],
       },
     ],
+    flipbook: {
+      label: "The Escape Issue",
+      ratio: 1000 / 1416,
+      pages: [
+        "work/photography-videography/talkies-era/book/01.webp",
+        "work/photography-videography/talkies-era/book/02.webp",
+        "work/photography-videography/talkies-era/book/03.webp",
+        "work/photography-videography/talkies-era/book/04.webp",
+        "work/photography-videography/talkies-era/book/05.webp",
+        "work/photography-videography/talkies-era/book/06.webp",
+        "work/photography-videography/talkies-era/book/07.webp",
+        "work/photography-videography/talkies-era/book/08.webp",
+        "work/photography-videography/talkies-era/book/09.webp",
+        "work/photography-videography/talkies-era/book/10.webp",
+        "work/photography-videography/talkies-era/book/11.webp",
+        "work/photography-videography/talkies-era/book/12.webp",
+        "work/photography-videography/talkies-era/book/13.webp",
+        "work/photography-videography/talkies-era/book/14.webp",
+        "work/photography-videography/talkies-era/book/15.webp",
+        "work/photography-videography/talkies-era/book/16.webp",
+        "work/photography-videography/talkies-era/book/17.webp",
+        "work/photography-videography/talkies-era/book/18.webp",
+        "work/photography-videography/talkies-era/book/19.webp",
+        "work/photography-videography/talkies-era/book/20.webp",
+        "work/photography-videography/talkies-era/book/21.webp",
+        "work/photography-videography/talkies-era/book/22.webp",
+        "work/photography-videography/talkies-era/book/23.webp",
+        "work/photography-videography/talkies-era/book/24.webp",
+        "work/photography-videography/talkies-era/book/25.webp",
+        "work/photography-videography/talkies-era/book/26.webp",
+        "work/photography-videography/talkies-era/book/27.webp",
+        "work/photography-videography/talkies-era/book/28.webp",
+        "work/photography-videography/talkies-era/book/29.webp",
+        "work/photography-videography/talkies-era/book/30.webp",
+        "work/photography-videography/talkies-era/book/31.webp",
+        "work/photography-videography/talkies-era/book/32.webp",
+      ],
+    },
     color: "#8a1c1c",
   },
   {
@@ -2060,6 +2116,9 @@ export const gallery: { src: string; w: number; h: number; project: string }[] =
 // ─────────────────────────────────────────────────────────────
 // title2: the second card can show a different project (otherwise it's the same one, another picture)
 export const featuredProjects: { title: string; image: string; pos?: string; image2: string; pos2?: string; title2?: string }[] = [
+  { title: "Talkies Era Reimagined", image: "work/photography-videography/talkies-era/01.webp", image2: "work/photography-videography/talkies-era/06.webp" },
+  { title: "Editorial Shoot II", image: "work/photography-videography/editorial-2/12.webp", image2: "work/photography-videography/editorial-2/04.webp" },
+  { title: "Spotify × Converse", image: "work/photography-videography/spotify-converse/poster.webp", pos: "62% 50%", image2: "work/photography-videography/spotify-converse/shoe.webp", pos2: "28% 50%" },
   { title: "Fashion Editorial Shoot", image: "work/photography-videography/fashion-editorial/05.webp", image2: "work/photography-videography/fashion-editorial/08.webp" },
   { title: "Shorona: Character Shoot", image: "work/photography-videography/shorona/shoot/02.webp", image2: "work/photography-videography/shorona/shoot/13.webp" },
   { title: "i-DOLL: K-pop Idol Shoot", image: "work/photography-videography/i-doll/shoot/09.webp", image2: "work/photography-videography/i-doll/shoot/13.webp" },
