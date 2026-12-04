@@ -123,7 +123,7 @@ export type Project = {
     /** where "Open full screen" goes, if not src */
     link?: string
     /** a guided walkthrough built from the prototype's real screens: only the glowing spot responds */
-    walkthrough?: { src: string; say: string; stage: string; spot?: [number, number, number, number]; round?: boolean; clip?: string }[]
+    walkthrough?: { src: string; say: string; stage: string; spot?: [number, number, number, number]; round?: boolean; clip?: string; fill?: string; bottle?: boolean }[]
   }
   /** big pictures shown first on the page, before the embed and the chapters */
   showcase?: { src: string; w: number; h: number }[]
@@ -1809,12 +1809,12 @@ export const projects: Project[] = [
         { src: "work/ux-design/novus/walk/10.webp", clip: "work/ux-design/novus/walk/tr-10.mp4", say: "Last question: pick the mood for your scent.", stage: "Find your archetype", spot: [48, 308, 318, 104] },
         { src: "work/ux-design/novus/walk/11.webp", clip: "work/ux-design/novus/walk/tr-11.mp4", say: "Your archetype is ready. Tap the card to reveal it.", stage: "Meet your archetype", spot: [55, 166, 302, 419] },
         { src: "work/ux-design/novus/walk/12.webp", say: "You're a HERO. Now tap Customize your essence.", stage: "Meet your archetype", spot: [103, 716, 208, 42] },
-        { src: "work/ux-design/novus/walk/13.webp", say: "Choose your top note: tap Eucalyptus.", stage: "Build your perfume", spot: [165, 553, 84, 84], round: true },
-        { src: "work/ux-design/novus/walk/14.webp", clip: "work/ux-design/novus/walk/tr-14.mp4", say: "The bottle starts to fill. Tap Next.", stage: "Build your perfume", spot: [107, 773, 200, 44] },
-        { src: "work/ux-design/novus/walk/15.webp", say: "Now the heart note: tap Eucalyptus.", stage: "Build your perfume", spot: [165, 553, 84, 84], round: true },
-        { src: "work/ux-design/novus/walk/16.webp", clip: "work/ux-design/novus/walk/tr-16.mp4", say: "Tap Next.", stage: "Build your perfume", spot: [107, 773, 200, 44] },
-        { src: "work/ux-design/novus/walk/17.webp", say: "Last, the base note: tap Cedarwood.", stage: "Build your perfume", spot: [165, 553, 84, 84], round: true },
-        { src: "work/ux-design/novus/walk/18.webp", clip: "work/ux-design/novus/walk/tr-18.mp4", say: "Your blend is complete. Tap Next.", stage: "Build your perfume", spot: [107, 773, 200, 44] },
+        { src: "work/ux-design/novus/walk/13.webp", say: "Choose your top note: tap Eucalyptus.", stage: "Build your perfume", spot: [165, 553, 84, 84], round: true, bottle: true, fill: "#bfe5d2" },
+        { src: "work/ux-design/novus/walk/14.webp", clip: "work/ux-design/novus/walk/tr-14.mp4", say: "The bottle starts to fill. Tap Next.", stage: "Build your perfume", spot: [107, 773, 200, 44], bottle: true },
+        { src: "work/ux-design/novus/walk/15.webp", say: "Now the heart note: tap Eucalyptus.", stage: "Build your perfume", spot: [165, 553, 84, 84], round: true, bottle: true, fill: "#d9cdf0" },
+        { src: "work/ux-design/novus/walk/16.webp", clip: "work/ux-design/novus/walk/tr-16.mp4", say: "Tap Next.", stage: "Build your perfume", spot: [107, 773, 200, 44], bottle: true },
+        { src: "work/ux-design/novus/walk/17.webp", say: "Last, the base note: tap Cedarwood.", stage: "Build your perfume", spot: [165, 553, 84, 84], round: true, bottle: true, fill: "#d9896a" },
+        { src: "work/ux-design/novus/walk/18.webp", clip: "work/ux-design/novus/walk/tr-18.mp4", say: "Your blend is complete. Tap Next.", stage: "Build your perfume", spot: [107, 773, 200, 44], bottle: true },
         { src: "work/ux-design/novus/walk/19.webp", say: "Here's your perfume. Tap Buy Now.", stage: "Checkout", spot: [232, 740, 104, 42] },
         { src: "work/ux-design/novus/walk/20.webp", say: "Your cart. Tap Checkout.", stage: "Checkout", spot: [245, 762, 110, 42] },
         { src: "work/ux-design/novus/walk/21.webp", say: "Delivery details are filled in for you. Tap Save Address.", stage: "Checkout", spot: [150, 762, 114, 42] },
