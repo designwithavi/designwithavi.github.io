@@ -2141,7 +2141,7 @@ export const gallery: { src: string; w: number; h: number; project: string }[] =
 export const featuredProjects: { title: string; image: string; pos?: string; image2: string; pos2?: string; title2?: string }[] = [
   { title: "Talkies Era Reimagined", image: "work/photography-videography/talkies-era/01.webp", image2: "work/photography-videography/talkies-era/06.webp" },
   { title: "Editorial Shoot II", image: "work/photography-videography/editorial-2/12.webp", image2: "work/photography-videography/editorial-2/04.webp" },
-  { title: "Spotify × Converse", image: "work/motion-graphics/spotify-converse/poster.webp", pos: "62% 50%", image2: "work/motion-graphics/spotify-converse/shoe.webp", pos2: "28% 50%" },
+  { title: "Spotify × Converse", image: "work/motion-graphics/spotify-converse/card.webp", image2: "work/motion-graphics/spotify-converse/shoe.webp", pos2: "28% 50%" },
   { title: "Fashion Editorial Shoot", image: "work/photography-videography/fashion-editorial/05.webp", image2: "work/photography-videography/fashion-editorial/08.webp" },
   { title: "Shorona: Character Shoot", image: "work/photography-videography/shorona/shoot/02.webp", image2: "work/photography-videography/shorona/shoot/13.webp" },
   { title: "i-DOLL: K-pop Idol Shoot", image: "work/photography-videography/i-doll/shoot/09.webp", image2: "work/photography-videography/i-doll/shoot/13.webp" },
