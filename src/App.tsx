@@ -286,6 +286,7 @@ function ProjectView({ project, onClose, onOpen }: { project: Project; onClose: 
               src={project.video.src}
               poster={project.video.poster}
               controls
+              loop={project.video.loop}
               playsInline
               preload="metadata"
               className="aspect-video w-full rounded-2xl bg-black"

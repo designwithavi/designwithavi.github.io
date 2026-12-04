@@ -80,6 +80,7 @@ export const categories: Category[] = [
   { name: "Internship", art: "glacier", tone: "dark", image: "" },
   { name: "Product Design", art: "dusk", tone: "dark", image: "" },
   { name: "UX Design", art: "ember", tone: "dark", image: "" },
+  { name: "Motion Graphics & 2D Animation", art: "ember", tone: "dark", image: "" },
   { name: "Visual Merchandising", art: "dusk", tone: "light", image: "" },
 ]
 
@@ -115,7 +116,7 @@ export type Project = {
   /** Optional link to the full project on Behance — adds a button at the end of the project page. */
   behance?: string
   /** Optional film, played at the top of the project page (poster = its still). */
-  video?: { src: string; poster: string }
+  video?: { src: string; poster: string; /** play on repeat */ loop?: boolean }
   /** Optional embedded viewer (e.g. a Heyzine flipbook) shown after the description. */
   embed?: {
     src: string
@@ -673,17 +674,37 @@ export const projects: Project[] = [
   },
   {
     title: "Spotify × Converse",
-    category: "Photography & Videography",
+    category: "Motion Graphics & 2D Animation",
     year: "2026",
     medium: "screen", // "hands" (made / shot) or "screen" (digital) — for the About page
     skills: ["Film", "Illustration"],
-    // DRAFT — written from the film itself; check it
-    summary: "An animated brand film: a Spotify playlist sends three friends across the city in Converse.",
-    description: "A 54-second animated film imagining a Spotify × Converse collaboration. It opens on a Spotify library of road-trip and monsoon playlists, then follows the music out into a flat-colour city: a skateboard, a bicycle pedal in a pair of high-tops, a basketball under the afternoon sun, and three friends meeting under a starry sky. It closes on Converse's star.",
-    video: { src: "work/photography-videography/spotify-converse/film.mp4", poster: "work/photography-videography/spotify-converse/poster.webp" },
-    cover: "work/photography-videography/spotify-converse/poster.webp",
-    images: [],
+    summary: "A concept ad film: what if Spotify and Converse collaborated on Wrapped Day?",
+    description:
+      "A concept 2D animated ad film imagining a Spotify × Converse collaboration. It unfolds on Wrapped Day, the moment each year when listeners finally see their year in music. " +
+      "It starts in one listener's room, travels inward through her headphones into her own music, then opens out into a shared world where everyone's Wrapped comes alive at once: " +
+      "skateboards, bicycle pedals in high-tops, a basketball under the afternoon sun, and friends meeting under a starry sky. The look is flat, illustrated spaces built from simple shapes, " +
+      "where headphones, records and screens become the landscape. A concept piece, not an official Spotify or Converse campaign.",
+    video: { src: "work/motion-graphics/spotify-converse/film.mp4", poster: "work/motion-graphics/spotify-converse/cover.webp", loop: true },
+    cover: "work/motion-graphics/spotify-converse/cover.webp",
+    images: [{ src: "work/motion-graphics/spotify-converse/concept-note.webp", w: 728, h: 742, caption: "Concept note: when, where and the look" }],
     color: "#1db954",
+  },
+  {
+    title: "Aircode — Product Film",
+    category: "Motion Graphics & 2D Animation",
+    year: "2026",
+    medium: "screen", // "hands" (made / shot) or "screen" (digital) — for the About page
+    skills: ["Film", "UX"],
+    // DRAFT — written from the film itself; check it
+    summary: "A motion-graphics product film for Aircode, a browser-based tool that turns flowcharts into microcontroller code.",
+    description:
+      "A 67-second motion-graphics launch film for Aircode, a browser-based IDE that creates production-ready microcontroller code from plain-language prompts and flowcharts. " +
+      "Kinetic type and interface animation walk through the product: typing a prompt, the flowchart that builds from it, working completely in the browser, pre-tested modules, " +
+      "support across UART, TCP, AES, BLE and more, and the Code → Flash → Validate autopilot loop, before closing on the logo and a call to try it free.",
+    video: { src: "work/motion-graphics/aircode/film.mp4", poster: "work/motion-graphics/aircode/poster.webp", loop: true },
+    cover: "work/motion-graphics/aircode/poster.webp",
+    images: [],
+    color: "#3a3a3a",
   },
   {
     title: "Editorial Shoot II",
@@ -733,10 +754,12 @@ export const projects: Project[] = [
     team: true,
     summary: "Five heroines of 1930s Indian cinema, each paired with an artist of her decade, styled and shot as a 32-page fashion magazine.",
     description:
-      "\"The Escape Issue\": an advanced-styling project that returns to the talkies era, when Indian cinema learned to speak, and dresses five of its heroines for today. " +
-      "Each meets an artist of her decade: Alam Ara meets Frida Kahlo, Devika Rani's princess from Vachan sits for Picasso, the President borrows Elsa Schiaparelli's shoulders, " +
-      "Fearless Nadia trades notes with Wonder Woman, and the Street Singer melts slowly into a Dalí. Styled, shot and laid out as a Harper's Bazaar–style issue " +
-      "(an academic concept, not an official Bazaar publication). Styling & photography team: Aashana, Akash, Avishkar, Jyotsana, Keerti, Sivanandan; models: Janvi Sivanandan, Dhiya Prarambhi, Aashana.",
+      "Escapist Modernity. The 1930s were a decade caught between economic uncertainty and an intense desire for progress. As the Depression, censorship and the freedom struggle pressed in, " +
+      "Indian cinema found its voice, and its women stepped forward as heroines for the first time. Across the world, the same hunger for escape gave rise to Surrealism, the golden age of comics, " +
+      "Hollywood glamour and Broadway. Drawing from these, the theme explores the tension between modernity and fantasy, and asks how far the decade's heroines could have gone if they had been free to dream. " +
+      "Five of them each meet an artist of her decade: Alam Ara and Frida Kahlo, Devika Rani's princess and Picasso, the President and Schiaparelli, Fearless Nadia and Wonder Woman, the Street Singer and Dalí. " +
+      "Keywords: escapism, surrealism, feminism, transition. Styled, shot and laid out as \"The Escape Issue\", a Harper's Bazaar–style magazine (an academic concept, not an official Bazaar publication). " +
+      "Styling & photography team: Aashana, Akash, Avishkar, Jyotsana, Keerti, Sivanandan; models: Janvi Sivanandan, Dhiya Prarambhi, Aashana.",
     cover: "work/photography-videography/talkies-era/07.webp",
     images: [],
     sections: [
@@ -2118,7 +2141,7 @@ export const gallery: { src: string; w: number; h: number; project: string }[] =
 export const featuredProjects: { title: string; image: string; pos?: string; image2: string; pos2?: string; title2?: string }[] = [
   { title: "Talkies Era Reimagined", image: "work/photography-videography/talkies-era/01.webp", image2: "work/photography-videography/talkies-era/06.webp" },
   { title: "Editorial Shoot II", image: "work/photography-videography/editorial-2/12.webp", image2: "work/photography-videography/editorial-2/04.webp" },
-  { title: "Spotify × Converse", image: "work/photography-videography/spotify-converse/poster.webp", pos: "62% 50%", image2: "work/photography-videography/spotify-converse/shoe.webp", pos2: "28% 50%" },
+  { title: "Spotify × Converse", image: "work/motion-graphics/spotify-converse/poster.webp", pos: "62% 50%", image2: "work/motion-graphics/spotify-converse/shoe.webp", pos2: "28% 50%" },
   { title: "Fashion Editorial Shoot", image: "work/photography-videography/fashion-editorial/05.webp", image2: "work/photography-videography/fashion-editorial/08.webp" },
   { title: "Shorona: Character Shoot", image: "work/photography-videography/shorona/shoot/02.webp", image2: "work/photography-videography/shorona/shoot/13.webp" },
   { title: "i-DOLL: K-pop Idol Shoot", image: "work/photography-videography/i-doll/shoot/09.webp", image2: "work/photography-videography/i-doll/shoot/13.webp" },
