@@ -8,12 +8,16 @@
  * The first time it runs it creates a spreadsheet called "Task Tracker" in your
  * Google Drive and keeps every task there. Anyone with the tracker link can ADD
  * a task; only someone with the passcode can see the list or change a task.
+ * Files people attach are saved (private to you) in a Drive folder called
+ * "Task Tracker — attachments"; links they add are listed with the task.
  */
 
 const PASSCODE = "change-me" // ← pick your own, then deploy
 
 const SHEET = "Tasks"
-const HEADERS = ["ID", "Submitted", "Name", "Designation", "Task", "Details", "Importance", "Urgency", "Due date", "Due time", "Status", "Notes", "Updated"]
+const HEADERS = ["ID", "Submitted", "Name", "Designation", "Task", "Details", "Importance", "Urgency", "Due date", "Due time", "Status", "Notes", "Updated", "Links", "Files"]
+const MAX_FILES = 5
+const MAX_BYTES = 10 * 1024 * 1024 // per file
 const LEVELS = ["High", "Medium", "Low"]
 const STATUSES = ["New", "In progress", "Waiting", "Done"]
 
@@ -45,11 +49,12 @@ function style_(sh) {
     .setFontWeight("bold").setFontColor("#ffb24a").setBackground("#141414")
     .setFontFamily("Roboto Mono").setVerticalAlignment("middle")
   sh.setRowHeight(1, 36)
-  const widths = [96, 130, 150, 170, 260, 380, 100, 100, 100, 80, 110, 260, 130]
+  const widths = [96, 130, 150, 170, 260, 380, 100, 100, 100, 80, 110, 260, 130, 280, 280]
   widths.forEach((w, i) => sh.setColumnWidth(i + 1, w))
   sh.getRange(2, 1, rows, n).setVerticalAlignment("middle").setFontFamily("Roboto")
   sh.getRange(2, 6, rows, 1).setWrap(true)
   sh.getRange(2, 12, rows, 1).setWrap(true)
+  sh.getRange(2, 14, rows, 2).setWrap(true).setFontColor("#c2410c")
   sh.getRange(2, 5, rows, 1).setFontWeight("bold")
   sh.getRange(2, 1, rows, 2).setFontColor("#8a8780")
   sh.getRange(2, 13, rows, 1).setFontColor("#8a8780")
@@ -100,6 +105,37 @@ function text_(v, max) {
 }
 const pick_ = (v, list, fallback) => (list.indexOf(v) >= 0 ? v : fallback)
 
+/** The Drive folder attachments go into (made on first use, private to you). */
+function folder_() {
+  const props = PropertiesService.getScriptProperties()
+  const id = props.getProperty("FOLDER_ID")
+  if (id) {
+    try { return DriveApp.getFolderById(id) } catch (err) {}
+  }
+  const f = DriveApp.createFolder("Task Tracker — attachments")
+  props.setProperty("FOLDER_ID", f.getId())
+  return f
+}
+
+/** Only http(s) links, one per line. */
+function links_(v) {
+  return String(v || "").split(/[\s,]+/).filter((u) => /^https?:\/\/\S+$/i.test(u)).slice(0, 10).join("\n")
+}
+
+/** Saves the attached files into the folder; returns "name — url" lines. */
+function files_(list, id, who) {
+  if (!list || !list.length) return ""
+  const folder = folder_()
+  return list.slice(0, MAX_FILES).map((f) => {
+    const bytes = Utilities.base64Decode(String(f.data || ""))
+    if (!bytes.length || bytes.length > MAX_BYTES) return null
+    const name = (id + " · " + String(f.name || "file")).replace(/[\\/:*?"<>|]/g, "_").slice(0, 120)
+    const file = folder.createFile(Utilities.newBlob(bytes, f.type || "application/octet-stream", name))
+    file.setDescription("Sent with task " + id + " by " + who)
+    return String(f.name || "file").slice(0, 80) + " — " + file.getUrl()
+  }).filter(Boolean).join("\n")
+}
+
 function list_() {
   const values = sheet_().getDataRange().getDisplayValues()
   const head = values.shift()
@@ -139,10 +175,12 @@ function doPost(e) {
       if (t.website) return json_({ ok: true }) // a bot filled the hidden field
       if (!t.name || !t.task) return json_({ ok: false, error: "missing" })
       const id = "T" + Date.now().toString(36).toUpperCase()
+      const saved = files_(d.files, id, String(t.name).slice(0, 80))
       sh.appendRow([
         id, now_(), text_(t.name, 80), text_(t.designation, 80), text_(t.task, 140), text_(t.details, 2000),
         pick_(t.importance, LEVELS, "Medium"), pick_(t.urgency, LEVELS, "Medium"),
         text_(t.dueDate, 10), text_(t.dueTime, 5), "New", "", now_(),
+        text_(links_(t.links), 3000), text_(saved, 3000),
       ])
       return json_({ ok: true, id: id })
     }

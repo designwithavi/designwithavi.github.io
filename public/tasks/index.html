@@ -140,6 +140,25 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
 .seg input:checked + label.h { background: var(--hot); }
 .seg input:focus-visible + label { outline: 2px solid var(--hot-2); outline-offset: 2px; }
 .hp { position: absolute; left: -9999px; }
+/* attachments */
+.drop { display: grid; place-items: center; gap: 6px; text-align: center; padding: 22px; border-radius: 18px; border: 1.5px dashed rgba(255, 255, 255, .16); background: #121213; color: var(--ink-3); font-size: 14px; cursor: pointer; transition: border-color .2s, background .2s; }
+.drop:hover, .drop.over { border-color: var(--hot-2); background: #161310; color: var(--ink-2); }
+.drop b { color: var(--ink); font-weight: 600; }
+.drop svg { width: 26px; height: 26px; color: var(--hot-2); }
+.files { display: grid; gap: 8px; }
+.files:empty { display: none; }
+.file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #2a2a2d; font-size: 13px; }
+.file img, .file .ico { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex: none; background: #3a3a3e; display: grid; place-items: center; font-family: var(--mono); font-size: 10px; color: var(--ink-2); }
+.file .nm { min-width: 0; flex: 1; }
+.file .nm b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.file .nm small { color: var(--ink-3); }
+.file button { width: 30px; height: 30px; border-radius: 50%; border: 0; background: #3a3a3e; color: var(--ink); flex: none; }
+.opt { color: var(--ink-3); font-weight: 400; }
+.att { display: grid; gap: 8px; margin-top: 10px; }
+.att a { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #2a2a2d; color: var(--ink); text-decoration: none; font-size: 14px; overflow: hidden; }
+.att a:hover { background: #333336; }
+.att a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att a i { font-style: normal; font-family: var(--mono); font-size: 10px; padding: 3px 7px; border-radius: 6px; background: var(--hot); color: #111; flex: none; }
 .formfoot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 4px; flex-wrap: wrap; }
 .formfoot small { color: var(--ink-3); }
 
@@ -157,9 +176,16 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
 .stack div:nth-child(2) { background: #3a3a3e; }
 .stack div:nth-child(3) { background: var(--pill); color: #111; }
 .stack i { font-style: normal; font-family: var(--mono); font-size: 12px; width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: rgba(0, 0, 0, .25); flex: none; }
-.done { text-align: center; padding: 40px 20px; display: none; }
-.done.on { display: block; }
-.done .tick { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px; background: var(--hot); display: grid; place-items: center; box-shadow: 0 20px 60px -16px rgba(255, 110, 30, .9); }
+/* the "sent" popup: covers the page, wherever you've scrolled to */
+.done { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.done.on { opacity: 1; pointer-events: auto; }
+.done .card { position: relative; overflow: hidden; width: min(460px, 100%); text-align: center; padding: 44px 32px 32px; border-radius: var(--r-frame); background: var(--frame); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .9); transform: translateY(24px) scale(.96); transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.done.on .card { transform: none; }
+.done .card::before { content: ""; position: absolute; width: 420px; height: 420px; left: 50%; top: -260px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 120, 30, .5), transparent); pointer-events: none; }
+.done .card > * { position: relative; }
+.done .acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.done .tick { width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 20px; background: var(--hot); display: grid; place-items: center; box-shadow: 0 20px 60px -16px rgba(255, 110, 30, .9); transform: scale(.4); transition: transform .5s .1s cubic-bezier(.34, 1.56, .64, 1); }
+.done.on .tick { transform: none; }
 .done h3 { font-size: 30px; }
 .done p { color: var(--ink-2); margin: 10px auto 22px; max-width: 40ch; }
 
@@ -348,6 +374,16 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
             <label class="f"><span>Due date <b>*</b></span><input class="in" type="date" name="dueDate" required /></label>
             <label class="f"><span>Due time</span><input class="in" type="time" name="dueTime" value="18:00" /></label>
           </div>
+          <div class="f" style="display:grid;gap:10px">
+            <span style="font-size:13px;color:var(--ink-2)">Attachments <span class="opt">· optional — images or files, up to 5 (10 MB each)</span></span>
+            <label class="drop" id="drop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <span><b>Drop files here</b> or click to choose</span>
+              <input type="file" id="fileIn" multiple hidden />
+            </label>
+            <div class="files" id="fileList"></div>
+          </div>
+          <label class="f"><span>Links <span class="opt">· optional — Google Drive, Figma, references… one per line</span></span><textarea class="in" name="links" placeholder="https://drive.google.com/…" style="min-height:76px"></textarea></label>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="err" id="formErr" role="alert"></div>
           <div class="formfoot">
@@ -355,12 +391,6 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
             <button class="hotbtn" type="submit" id="sendBtn">Send task →</button>
           </div>
         </form>
-        <div class="done" id="done" role="status">
-          <div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-          <h3>On the desk.</h3>
-          <p id="doneMsg">Thanks — your task has been sent. I'll pick it up from here.</p>
-          <button class="ghost" type="button" id="another">Send another task</button>
-        </div>
       </div>
 
       <div class="side">
@@ -487,6 +517,7 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
     <div><span>Sent</span><b id="dSent"></b></div>
   </div>
   <div class="tile alt"><span class="kicker">Details</span><p class="details" id="dDetails" style="margin-top:10px"></p></div>
+  <div class="tile alt" id="dAttTile" hidden><span class="kicker">Attachments & links</span><div class="att" id="dAtt"></div></div>
   <div class="tile">
     <span class="kicker">Status</span>
     <div class="filters" id="dStatus" style="margin-top:12px"></div>
@@ -494,6 +525,15 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
     <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="hotbtn" type="button" id="saveTask" style="height:44px">Save</button></div>
   </div>
 </aside>
+
+<div class="done" id="done" role="dialog" aria-modal="true" aria-labelledby="doneTitle" aria-hidden="true">
+  <div class="card">
+    <div class="tick"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="doneTitle" style="font-family:var(--heading);font-size:34px;letter-spacing:-.03em;margin:0">On the desk.</h3>
+    <p id="doneMsg" style="color:var(--ink-2);margin:12px auto 26px;max-width:36ch;line-height:1.5">Thanks — your task has been sent.</p>
+    <div class="acts"><button class="hotbtn" type="button" id="another" style="height:48px">Send another task</button><button class="ghost" type="button" id="closeDone" style="height:48px">Close</button></div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -528,7 +568,7 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
     const ok = key === store.get("taskdesk.localkey", "demo")
     if (action === "add") {
       const t = body.task
-      tasks.push({ ID: "T" + Date.now().toString(36).toUpperCase(), Submitted: stamp(new Date()), Name: t.name, Designation: t.designation, Task: t.task, Details: t.details, Importance: t.importance, Urgency: t.urgency, "Due date": t.dueDate, "Due time": t.dueTime, Status: "New", Notes: "", Updated: stamp(new Date()) })
+      tasks.push({ ID: "T" + Date.now().toString(36).toUpperCase(), Submitted: stamp(new Date()), Name: t.name, Designation: t.designation, Task: t.task, Details: t.details, Importance: t.importance, Urgency: t.urgency, "Due date": t.dueDate, "Due time": t.dueTime, Status: "New", Notes: "", Updated: stamp(new Date()), Links: t.links || "", Files: (body.files || []).map((f) => f.name + " — (saved on this device only)").join("\n") })
       store.set("taskdesk.local", tasks)
       return { ok: true }
     }
@@ -578,6 +618,36 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
   }
   $$(".rail [data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)))
 
+  /* ---------- attachments ---------- */
+  const MAX_FILES = 5, MAX_BYTES = 10 * 1024 * 1024
+  let picked = []
+  const size = (n) => n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1024 / 1024).toFixed(1) + " MB"
+  function addFiles(list) {
+    for (const f of list) {
+      if (picked.length >= MAX_FILES) { toast(`Up to ${MAX_FILES} files`); break }
+      if (f.size > MAX_BYTES) { toast(`${f.name} is over 10 MB — share it as a Drive link instead`); continue }
+      picked.push(f)
+    }
+    drawFiles()
+  }
+  function drawFiles() {
+    const box = $("#fileList"); box.innerHTML = ""
+    picked.forEach((f, i) => {
+      const row = document.createElement("div"); row.className = "file"
+      const ext = (f.name.split(".").pop() || "file").slice(0, 4).toUpperCase()
+      row.innerHTML = `${f.type.startsWith("image/") ? `<img alt="" />` : `<span class="ico">${esc(ext)}</span>`}<span class="nm"><b>${esc(f.name)}</b><small>${size(f.size)}</small></span><button type="button" aria-label="Remove ${esc(f.name)}">✕</button>`
+      if (f.type.startsWith("image/")) { const img = row.querySelector("img"); img.src = URL.createObjectURL(f); img.onload = () => URL.revokeObjectURL(img.src) }
+      row.querySelector("button").onclick = () => { picked.splice(i, 1); drawFiles() }
+      box.appendChild(row)
+    })
+  }
+  const drop = $("#drop")
+  $("#fileIn").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = "" })
+  ;["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over") }))
+  ;["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over") }))
+  drop.addEventListener("drop", (e) => addFiles(e.dataTransfer.files))
+  const asData = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok({ name: f.name, type: f.type, data: String(r.result).split(",")[1] }); r.onerror = no; r.readAsDataURL(f) })
+
   /* ---------- send a task ---------- */
   const form = $("#taskForm")
   const minDate = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
@@ -596,21 +666,29 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
       err.textContent = "Please add your name, the task, and a due date."
       ;(!f.name.trim() ? form.name : !f.task.trim() ? form.task : form.dueDate).focus(); return
     }
-    const btn = $("#sendBtn"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Sending'
+    const btn = $("#sendBtn"); btn.disabled = true; btn.innerHTML = `<span class="spin"></span> ${picked.length ? "Uploading" : "Sending"}`
     try {
-      const r = await api("add", { task: { ...f, name: f.name.trim(), task: f.task.trim() } })
+      const files = await Promise.all(picked.map(asData))
+      const r = await api("add", { task: { ...f, name: f.name.trim(), task: f.task.trim() }, files })
       if (!r.ok) throw new Error(r.error || "failed")
-      form.hidden = true; $("#done").classList.add("on")
-      $("#doneMsg").textContent = `Thanks, ${f.name.trim().split(" ")[0]} — "${f.task.trim()}" is on the desk, due ${nice(dueAt({ "Due date": f.dueDate, "Due time": f.dueTime }))}.`
+      const extra = picked.length ? ` with ${picked.length} file${picked.length > 1 ? "s" : ""}` : ""
+      $("#doneMsg").textContent = `Thanks, ${f.name.trim().split(" ")[0]} — "${f.task.trim()}"${extra} is on the desk, due ${nice(dueAt({ "Due date": f.dueDate, "Due time": f.dueTime }))}.`
+      $("#done").classList.add("on"); $("#done").setAttribute("aria-hidden", "false"); $("#another").focus()
     } catch (x) {
       err.textContent = "That didn't go through. Check your connection and try again."
     } finally { btn.disabled = false; btn.textContent = "Send task →" }
   })
-  $("#another").addEventListener("click", () => {
+  function closeDone(again) {
     const keep = { name: form.name.value, designation: form.designation.value }
     form.reset(); form.name.value = keep.name; form.designation.value = keep.designation; form.dueDate.min = minDate()
-    form.hidden = false; $("#done").classList.remove("on"); liveQuad(); form.task.focus()
-  })
+    picked = []; drawFiles()
+    $("#done").classList.remove("on"); $("#done").setAttribute("aria-hidden", "true"); liveQuad()
+    if (again) { form.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => form.task.focus({ preventScroll: true }), 400) }
+  }
+  $("#another").addEventListener("click", () => closeDone(true))
+  $("#closeDone").addEventListener("click", () => closeDone(false))
+  $("#done").addEventListener("click", (e) => e.target.id === "done" && closeDone(false))
+  document.addEventListener("keydown", (e) => e.key === "Escape" && $("#done").classList.contains("on") && closeDone(false))
 
   /* ---------- unlock ---------- */
   $("#lockForm").addEventListener("submit", async (e) => {
@@ -672,7 +750,7 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
     $("#rows").innerHTML = shown.map((t) => {
       const d = dueAt(t); const cls = !isOpen(t) || !d ? "" : d < now ? "late" : d - now < 864e5 ? "soon" : ""
       return `<tr data-id="${esc(t.ID)}" tabindex="0" class="${isOpen(t) ? "" : "isdone"}">
-        <td><div class="t">${esc(t.Task)}</div><div class="s"><span class="qtag">${QNAME[quad(t)]}</span></div></td>
+        <td><div class="t">${esc(t.Task)}${t.Files || t.Links ? ' <span title="Has attachments" style="color:var(--hot-2)">📎</span>' : ""}</div><div class="s"><span class="qtag">${QNAME[quad(t)]}</span></div></td>
         <td class="hide-sm"><div>${esc(t.Name)}</div><div class="s">${esc(t.Designation)}</div></td>
         <td class="hide-sm"><span class="lvl ${esc(t.Importance)}"><i></i>${esc(t.Importance)}</span></td>
         <td class="hide-sm"><span class="lvl ${esc(t.Urgency)}"><i></i>${esc(t.Urgency)}</span></td>
@@ -701,6 +779,13 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
     $("#dAv").textContent = initials(t.Name); $("#dName").textContent = t.Name; $("#dRole").textContent = t.Designation || ""
     $("#dImp").textContent = t.Importance; $("#dUrg").textContent = t.Urgency; $("#dDue").textContent = nice(dueAt(t)); $("#dSent").textContent = t.Submitted || "—"
     $("#dDetails").textContent = t.Details || "No extra details."
+    const att = []
+    for (const line of String(t.Files || "").split("\n").filter(Boolean)) {
+      const m = line.match(/^(.*) — (https?:\/\/\S+)$/); att.push(m ? { label: m[1], url: m[2], tag: "FILE" } : { label: line, url: null, tag: "FILE" })
+    }
+    for (const u of String(t.Links || "").split("\n").filter(Boolean)) att.push({ label: u.replace(/^https?:\/\//, ""), url: u, tag: /drive\.google|docs\.google/.test(u) ? "DRIVE" : "LINK" })
+    $("#dAttTile").hidden = !att.length
+    $("#dAtt").innerHTML = att.map((a) => a.url && /^https?:\/\//.test(a.url) ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"><i>${a.tag}</i><span>${esc(a.label)}</span></a>` : `<a><i>${a.tag}</i><span>${esc(a.label)}</span></a>`).join("")
     $("#dNotes").value = t.Notes || ""
     $("#dStatus").innerHTML = STATUSES.map((s) => `<button type="button" class="pill ${s === "Done" ? "green" : ""} ${s === pick ? "on" : ""}" data-s="${s}">${s === "Done" ? "✓ Done" : s}</button>`).join("")
     $("#saveTask").classList.toggle("go", pick === "Done"); $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); $("#drawer").setAttribute("aria-hidden", "false"); $("#closeDrawer").focus()
