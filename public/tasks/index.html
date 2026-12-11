@@ -368,12 +368,12 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
           <span class="kicker">Where it lands</span>
           <h3 style="font-size:24px;margin-top:8px">Your task, on the matrix</h3>
           <div class="matrix" id="liveMatrix" aria-live="polite">
-            <div class="q" data-q="do"><b>Do now</b><span>Important and urgent</span></div>
-            <div class="q" data-q="plan"><b>Plan</b><span>Important, can wait</span></div>
-            <div class="q" data-q="quick"><b>Quick win</b><span>Urgent, less important</span></div>
-            <div class="q" data-q="later"><b>Later</b><span>Neither, for now</span></div>
+            <div class="q" data-q="do"><b>Do now</b><span>Important · urgent</span></div>
+            <div class="q" data-q="plan"><b>Plan</b><span>Important · can wait</span></div>
+            <div class="q" data-q="quick"><b>Quick win</b><span>Less important · urgent</span></div>
+            <div class="q" data-q="later"><b>Later</b><span>Less important · can wait</span></div>
           </div>
-          <div class="axis"><span>← more important</span><span>less →</span></div>
+          <div class="axis"><span>← urgent</span><span>can wait →</span></div>
         </div>
         <div class="tile">
           <span class="kicker">What happens next</span>
@@ -554,11 +554,11 @@ input[type="date"].in, input[type="time"].in { color-scheme: dark; }
     const [hh, mm] = (t["Due time"] || "23:59").split(":").map(Number)
     return new Date(y, m - 1, day, hh || 0, mm || 0)
   }
+  // the matrix follows what the sender chose: High or Medium counts, Low doesn't (on both scales).
+  // How close the due date is shows separately, in the Due column and the "due in 24 h" count.
   function quad(t) {
-    const due = dueAt(t)
-    const soon = due && due - Date.now() < 48 * 3600e3
     const important = RANK[t.Importance] >= 2
-    const urgent = t.Urgency === "High" || soon
+    const urgent = RANK[t.Urgency] >= 2
     return important && urgent ? "do" : important ? "plan" : urgent ? "quick" : "later"
   }
   const QNAME = { do: "Do now", plan: "Plan", quick: "Quick win", later: "Later" }
