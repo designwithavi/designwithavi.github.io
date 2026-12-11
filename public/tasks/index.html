@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Task Desk · Avishkar Kale</title>
+<meta name="description" content="Send Avishkar a task: what it is, how important and urgent it is, and when it's due." />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5a1f'/%3E%3Cstop offset='1' stop-color='%23ffc94a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='%23111'/%3E%3Cpath d='M16 5c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11 6-1 10-5 11-11z' fill='url(%23g)'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:opsz,wght@9..40,400..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<script src="config.js"></script>
+<style>
+:root {
+  --bg: #0b0b0c;
+  --frame: #141415;
+  --tile: #1c1c1e;
+  --tile-2: #242427;
+  --line: rgba(255, 255, 255, .08);
+  --pill: #d9d9d6;
+  --ink: #f4f2ee;
+  --ink-2: #b9b6b0;
+  --ink-3: #85827c;
+  --hot: linear-gradient(135deg, #ff4d1a 0%, #ff8a1f 48%, #ffc94a 100%);
+  --hot-1: #ff6a1f;
+  --hot-2: #ffb03a;
+  --r-frame: 34px;
+  --r-tile: 26px;
+  --heading: "Bricolage Grotesque", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { overflow-x: hidden; }
+body {
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+/* the mood: a warm lamp glow in a dark room, and a little grain */
+body::before {
+  content: ""; position: fixed; inset: -20vmax; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(40vmax 30vmax at 18% 8%, rgba(255, 110, 30, .22), transparent 70%),
+    radial-gradient(30vmax 24vmax at 90% 96%, rgba(255, 190, 70, .10), transparent 70%);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--hot-2); outline-offset: 3px; }
+
+/* the device frame */
+.frame {
+  width: min(1320px, calc(100vw - 32px));
+  margin: 28px auto 40px;
+  padding: 12px;
+  border-radius: var(--r-frame);
+  background: var(--frame);
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 40px 120px -40px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .06);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+}
+/* the rail */
+.rail {
+  border-radius: var(--r-tile);
+  background: var(--tile);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 12px 0;
+}
+.logo { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #2b2b2e; }
+.logo svg { width: 22px; height: 22px; }
+.rail .sep { width: 22px; height: 1px; background: var(--line); margin: 6px 0; }
+.rail button {
+  width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent; color: var(--ink-3);
+  display: grid; place-items: center; transition: background .2s, color .2s; position: relative;
+}
+.rail button:hover { color: var(--ink); background: #2a2a2d; }
+.rail button[aria-current="page"] { color: #111; background: var(--pill); }
+.rail button svg { width: 20px; height: 20px; }
+.rail .grow { flex: 1; }
+.rail .who { width: 40px; height: 40px; border-radius: 50%; background: var(--hot); display: grid; place-items: center; font-family: var(--heading); font-weight: 800; color: #111; }
+.tip { position: absolute; left: 54px; white-space: nowrap; background: #000; color: #fff; font-size: 12px; padding: 4px 8px; border-radius: 8px; opacity: 0; pointer-events: none; transform: translateX(-4px); transition: .15s; z-index: 5; }
+.rail button:hover .tip { opacity: 1; transform: none; }
+
+/* tiles */
+.view { display: none; gap: 12px; }
+.view.on { display: grid; }
+.tile { border-radius: var(--r-tile); background: var(--tile); padding: 22px; position: relative; overflow: hidden; min-width: 0; }
+.tile.alt { background: var(--tile-2); }
+.tile h2, .tile h3 { font-family: var(--heading); margin: 0; letter-spacing: -.02em; }
+.kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 99px; background: #2c2c2f; color: var(--ink-2); font-size: 13px; border: 0; white-space: nowrap; }
+.pill.on, .pill:hover { background: var(--pill); color: #111; }
+.hotbtn {
+  border: 0; border-radius: 99px; height: 52px; padding: 0 26px; font-weight: 700; color: #111; background: var(--hot);
+  box-shadow: 0 14px 40px -12px rgba(255, 110, 30, .7); transition: transform .15s, box-shadow .2s;
+}
+.hotbtn:hover { transform: translateY(-1px); box-shadow: 0 18px 50px -12px rgba(255, 110, 30, .9); }
+.hotbtn:disabled { opacity: .55; cursor: default; transform: none; }
+.ghost { border: 1px solid var(--line); background: transparent; border-radius: 99px; height: 40px; padding: 0 16px; color: var(--ink-2); }
+.ghost:hover { color: var(--ink); border-color: rgba(255, 255, 255, .25); }
+
+/* ---------- the submit view ---------- */
+#submit { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-rows: auto auto; }
+.hero { grid-column: 1 / -1; padding: 30px 30px 26px; min-height: 180px; display: flex; flex-direction: column; justify-content: flex-end; }
+.hero .glow { position: absolute; inset: auto -10% -60% 30%; height: 160%; background: radial-gradient(closest-side, rgba(255, 120, 30, .55), rgba(255, 180, 60, .15) 60%, transparent); filter: blur(10px); pointer-events: none; }
+.hero h1 { font-family: var(--heading); font-weight: 800; font-size: clamp(40px, 6vw, 84px); line-height: .9; letter-spacing: -.045em; margin: 10px 0 0; position: relative; }
+.hero h1 em { font-style: normal; background: var(--hot); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { color: var(--ink-2); max-width: 46ch; margin: 14px 0 0; position: relative; line-height: 1.5; }
+
+form { display: grid; gap: 14px; }
+.row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+label.f { display: grid; gap: 7px; font-size: 13px; color: var(--ink-2); }
+label.f > span b { color: var(--hot-2); font-weight: 600; }
+.in {
+  width: 100%; border: 1px solid transparent; background: #121213; border-radius: 16px; padding: 13px 15px;
+  color: var(--ink); outline: none; transition: border-color .2s, background .2s;
+}
+.in::placeholder { color: #5f5c57; }
+.in:focus { border-color: rgba(255, 160, 60, .55); background: #0f0f10; }
+textarea.in { min-height: 120px; resize: vertical; line-height: 1.5; }
+input[type="date"].in, input[type="time"].in { color-scheme: dark; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #121213; padding: 5px; border-radius: 16px; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { text-align: center; padding: 10px 6px; border-radius: 12px; color: var(--ink-3); font-size: 14px; cursor: pointer; transition: .2s; }
+.seg input:checked + label { color: #111; background: var(--pill); font-weight: 600; }
+.seg input:checked + label.h { background: var(--hot); }
+.seg input:focus-visible + label { outline: 2px solid var(--hot-2); outline-offset: 2px; }
+.hp { position: absolute; left: -9999px; }
+.formfoot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 4px; flex-wrap: wrap; }
+.formfoot small { color: var(--ink-3); }
+
+/* the matrix explainer beside the form */
+.side { display: grid; gap: 12px; align-content: start; }
+.matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.q { border-radius: 18px; padding: 14px; background: #2a2a2d; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; transition: transform .3s, box-shadow .3s, background .3s; }
+.q b { font-family: var(--heading); font-size: 18px; letter-spacing: -.01em; }
+.q span { font-size: 12px; color: var(--ink-3); line-height: 1.35; }
+.q.lit { background: var(--hot); color: #111; transform: scale(1.03); box-shadow: 0 16px 40px -14px rgba(255, 110, 30, .8); }
+.q.lit span { color: rgba(0, 0, 0, .65); }
+.axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--ink-3); text-transform: uppercase; margin-top: 10px; }
+.stack { display: grid; gap: 8px; margin-top: 14px; }
+.stack div { border-radius: 16px; padding: 14px 16px; background: #2a2a2d; display: flex; gap: 12px; align-items: center; color: var(--ink-2); font-size: 14px; }
+.stack div:nth-child(2) { background: #3a3a3e; }
+.stack div:nth-child(3) { background: var(--pill); color: #111; }
+.stack i { font-style: normal; font-family: var(--mono); font-size: 12px; width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: rgba(0, 0, 0, .25); flex: none; }
+.done { text-align: center; padding: 40px 20px; display: none; }
+.done.on { display: block; }
+.done .tick { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px; background: var(--hot); display: grid; place-items: center; box-shadow: 0 20px 60px -16px rgba(255, 110, 30, .9); }
+.done h3 { font-size: 30px; }
+.done p { color: var(--ink-2); margin: 10px auto 22px; max-width: 40ch; }
+
+/* ---------- the manage view ---------- */
+#manage { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "hero matrix donut" "list list next"; }
+#manage .stats { grid-area: hero; display: flex; flex-direction: column; justify-content: space-between; min-height: 250px; }
+#manage .stats .glow { position: absolute; width: 520px; height: 520px; right: -200px; top: -240px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 115, 30, .45), transparent); pointer-events: none; }
+.big { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; position: relative; margin-top: 18px; }
+.big div { background: rgba(255, 255, 255, .04); border-radius: 18px; padding: 14px; }
+.big b { display: block; font-family: var(--heading); font-size: 44px; letter-spacing: -.04em; line-height: 1; }
+.big span { font-size: 12px; color: var(--ink-3); }
+.big .hot b { background: var(--hot); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#manage .mx { grid-area: matrix; }
+#manage .mx .q { cursor: pointer; min-height: 80px; }
+#manage .mx .q b { font-size: 30px; }
+#manage .mx .q.on { outline: 2px solid var(--hot-2); outline-offset: 2px; }
+#manage .dn { grid-area: donut; display: flex; flex-direction: column; }
+.ring { position: relative; width: 150px; height: 150px; margin: 14px auto 6px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--heading); font-size: 34px; letter-spacing: -.03em; }
+.legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin-top: auto; }
+.legend b { display: block; color: var(--ink); font-family: var(--heading); font-size: 20px; }
+#manage .list { grid-area: list; padding: 18px 0 8px; }
+.listhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 22px 14px; flex-wrap: wrap; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { text-align: left; font-family: var(--mono); font-weight: 600; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 13px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl th:first-child, .tbl td:first-child { padding-left: 22px; }
+.tbl th:last-child, .tbl td:last-child { padding-right: 22px; }
+.tbl tbody tr { cursor: pointer; transition: background .15s; }
+.tbl tbody tr:hover { background: rgba(255, 255, 255, .03); }
+.tbl .t { font-weight: 600; color: var(--ink); }
+.tbl .s { color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+.lvl { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.lvl i { width: 8px; height: 8px; border-radius: 50%; background: #55534f; }
+.lvl.High i { background: var(--hot-1); box-shadow: 0 0 10px rgba(255, 106, 31, .9); }
+.lvl.Medium i { background: var(--hot-2); }
+.due.late { color: #ff7a52; font-weight: 600; }
+.due.soon { color: var(--hot-2); }
+.st { display: inline-flex; height: 26px; align-items: center; padding: 0 11px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #2c2c2f; color: var(--ink-2); white-space: nowrap; }
+.st.New { background: var(--hot); color: #111; }
+.st.Waiting { background: #3a3a3e; color: var(--ink); }
+.st.Done { background: transparent; border: 1px solid var(--line); color: var(--ink-3); }
+.qtag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.empty { text-align: center; color: var(--ink-3); padding: 46px 20px; }
+.scroll { overflow-x: auto; }
+#manage .next { grid-area: next; display: flex; flex-direction: column; gap: 10px; }
+.nextcard { border-radius: 18px; padding: 14px; background: #2a2a2d; cursor: pointer; transition: transform .2s; }
+.nextcard:hover { transform: translateY(-2px); }
+.nextcard:first-of-type { background: var(--hot); color: #111; }
+.nextcard:first-of-type .s, .nextcard:first-of-type .kicker { color: rgba(0, 0, 0, .6); }
+.nextcard b { display: block; margin-top: 6px; line-height: 1.25; }
+.nextcard .s { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+
+/* lock screen */
+#lock { grid-template-columns: 1fr; }
+#lock .tile { min-height: 560px; display: grid; place-items: center; text-align: center; }
+#lock .glow { position: absolute; width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 120, 30, .35), transparent); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+#lock form { width: min(360px, 100%); margin: 22px auto 0; position: relative; }
+#lock h2 { font-size: 44px; letter-spacing: -.04em; position: relative; }
+#lock p { color: var(--ink-2); position: relative; }
+.err { color: #ff8b6b; font-size: 13px; min-height: 18px; }
+
+/* detail drawer */
+.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 20; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 12px; bottom: 12px; right: 12px; width: min(460px, calc(100vw - 24px)); z-index: 21;
+  border-radius: var(--r-frame); background: var(--frame); border: 1px solid rgba(255, 255, 255, .14);
+  transform: translateX(110%); transition: transform .4s cubic-bezier(.22, 1, .36, 1); padding: 12px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
+}
+.drawer.on { transform: none; }
+.drawer .tile { padding: 20px; }
+.drawer h3 { font-size: 28px; line-height: 1.05; margin-top: 10px; }
+.drawer .from { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--pill); color: #111; display: grid; place-items: center; font-weight: 700; flex: none; }
+.drawer .from small { display: block; color: var(--ink-3); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.facts div { background: #2a2a2d; border-radius: 16px; padding: 12px; }
+.facts span { display: block; font-size: 11px; color: var(--ink-3); font-family: var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.facts b { display: block; margin-top: 4px; }
+.details { white-space: pre-wrap; color: var(--ink-2); line-height: 1.55; margin: 0; }
+.close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #2c2c2f; color: var(--ink); }
+
+/* toast + banner */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); opacity: 0; background: #000; border: 1px solid var(--line); color: var(--ink); padding: 12px 18px; border-radius: 99px; font-size: 14px; transition: .3s; z-index: 30; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.banner { width: min(1320px, calc(100vw - 32px)); margin: 16px auto -16px; border-radius: 99px; padding: 10px 18px; font-size: 13px; color: #111; background: var(--hot); display: none; }
+.banner.on { display: block; }
+.spin { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .25); border-top-color: #111; animation: s .8s linear infinite; vertical-align: -3px; }
+@keyframes s { to { transform: rotate(360deg); } }
+
+@media (max-width: 1100px) {
+  #manage { grid-template-columns: 1fr 1fr; grid-template-areas: "hero hero" "matrix donut" "next next" "list list"; }
+}
+@media (max-width: 820px) {
+  .frame { grid-template-columns: minmax(0, 1fr); padding: 10px; margin-top: 16px; width: calc(100% - 20px); }
+  .frame > * { min-width: 0; }
+  .rail { flex-direction: row; padding: 8px 10px; justify-content: flex-start; position: sticky; top: 8px; z-index: 10; }
+  .rail .sep, .tip { display: none; }
+  .rail .who { margin-left: auto; }
+  .rail .grow { display: none; }
+  #submit { grid-template-columns: 1fr; }
+  .hero { min-height: 150px; padding: 24px 22px; }
+  .row { grid-template-columns: 1fr; }
+  #manage { grid-template-columns: 1fr; grid-template-areas: "hero" "matrix" "next" "donut" "list"; }
+  .big { grid-template-columns: 1fr 1fr; }
+  .tbl .hide-sm { display: none; }
+  .banner { width: calc(100% - 20px); border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="banner" id="banner">Not connected to Google Sheets yet — tasks are only saved on this device for now.</div>
+
+<main class="frame">
+  <!-- the rail -->
+  <nav class="rail" aria-label="Task Desk">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d1a"/><stop offset=".5" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffc94a"/></linearGradient></defs><path d="M12 2c.8 5 4.2 8.4 9.2 9.2-5 .8-8.4 4.2-9.2 9.2-.8-5-4.2-8.4-9.2-9.2C7.8 10.4 11.2 7 12 2z" fill="url(#lg)"/></svg>
+    </div>
+    <div class="sep"></div>
+    <button type="button" data-go="submit" aria-current="page" aria-label="Send a task">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="tip">Send a task</span>
+    </button>
+    <button type="button" data-go="manage" aria-label="Manage tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span class="tip">Manage tasks</span>
+    </button>
+    <button type="button" id="refreshBtn" aria-label="Refresh" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="tip">Refresh</span>
+    </button>
+    <button type="button" id="sheetBtn" aria-label="Open the Google Sheet" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg><span class="tip">Open the Google Sheet</span>
+    </button>
+    <div class="grow"></div>
+    <button type="button" id="lockBtn" aria-label="Lock" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="tip">Lock the dashboard</span>
+    </button>
+    <div class="who" aria-hidden="true">A</div>
+  </nav>
+
+  <div>
+    <!-- ================= SEND A TASK ================= -->
+    <section class="view on" id="submit" aria-label="Send a task">
+      <div class="tile hero">
+        <div class="glow" aria-hidden="true"></div>
+        <span class="kicker" style="position:relative">Task Desk · Avishkar Kale</span>
+        <h1>Drop a task <em>on my desk.</em></h1>
+        <p>Tell me what you need, how important and how urgent it is, and when it's due. It lands straight on my board.</p>
+      </div>
+
+      <div class="tile">
+        <form id="taskForm" novalidate>
+          <div class="row">
+            <label class="f"><span>Your name <b>*</b></span><input class="in" name="name" autocomplete="name" placeholder="e.g. Priya Sharma" required maxlength="80" /></label>
+            <label class="f"><span>Designation</span><input class="in" name="designation" autocomplete="organization-title" placeholder="e.g. Creative Lead, Sipwise" maxlength="80" /></label>
+          </div>
+          <label class="f"><span>Task <b>*</b></span><input class="in" name="task" placeholder="One line: what needs doing?" required maxlength="140" /></label>
+          <label class="f"><span>Details</span><textarea class="in" name="details" placeholder="Context, links, files, what 'done' looks like…" maxlength="2000"></textarea></label>
+          <div class="row">
+            <div class="f"><span style="font-size:13px;color:var(--ink-2)">Importance</span>
+              <div class="seg" role="radiogroup" aria-label="Importance">
+                <input type="radio" name="importance" id="i-h" value="High" /><label for="i-h" class="h">High</label>
+                <input type="radio" name="importance" id="i-m" value="Medium" checked /><label for="i-m">Medium</label>
+                <input type="radio" name="importance" id="i-l" value="Low" /><label for="i-l">Low</label>
+              </div>
+            </div>
+            <div class="f"><span style="font-size:13px;color:var(--ink-2)">Urgency</span>
+              <div class="seg" role="radiogroup" aria-label="Urgency">
+                <input type="radio" name="urgency" id="u-h" value="High" /><label for="u-h" class="h">High</label>
+                <input type="radio" name="urgency" id="u-m" value="Medium" checked /><label for="u-m">Medium</label>
+                <input type="radio" name="urgency" id="u-l" value="Low" /><label for="u-l">Low</label>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <label class="f"><span>Due date <b>*</b></span><input class="in" type="date" name="dueDate" required /></label>
+            <label class="f"><span>Due time</span><input class="in" type="time" name="dueTime" value="18:00" /></label>
+          </div>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="err" id="formErr" role="alert"></div>
+          <div class="formfoot">
+            <small>Fields marked <b style="color:var(--hot-2)">*</b> are needed.</small>
+            <button class="hotbtn" type="submit" id="sendBtn">Send task →</button>
+          </div>
+        </form>
+        <div class="done" id="done" role="status">
+          <div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h3>On the desk.</h3>
+          <p id="doneMsg">Thanks — your task has been sent. I'll pick it up from here.</p>
+          <button class="ghost" type="button" id="another">Send another task</button>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="tile alt">
+          <span class="kicker">Where it lands</span>
+          <h3 style="font-size:24px;margin-top:8px">Your task, on the matrix</h3>
+          <div class="matrix" id="liveMatrix" aria-live="polite">
+            <div class="q" data-q="do"><b>Do now</b><span>Important and urgent</span></div>
+            <div class="q" data-q="plan"><b>Plan</b><span>Important, can wait</span></div>
+            <div class="q" data-q="quick"><b>Quick win</b><span>Urgent, less important</span></div>
+            <div class="q" data-q="later"><b>Later</b><span>Neither, for now</span></div>
+          </div>
+          <div class="axis"><span>← more important</span><span>less →</span></div>
+        </div>
+        <div class="tile">
+          <span class="kicker">What happens next</span>
+          <div class="stack">
+            <div><i>01</i>It's added to my task sheet the moment you send it.</div>
+            <div><i>02</i>I sort it by importance, urgency and due time.</div>
+            <div><i>03</i>I'll get back to you if I need anything more.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LOCK ================= -->
+    <section class="view" id="lock" aria-label="Unlock the dashboard">
+      <div class="tile">
+        <div class="glow" aria-hidden="true"></div>
+        <div>
+          <span class="kicker" style="position:relative">Only for Avishkar</span>
+          <h2 style="margin-top:10px">The board is locked.</h2>
+          <p>Enter your passcode to see and manage tasks.</p>
+          <form id="lockForm">
+            <input class="in" type="password" name="key" placeholder="Passcode" autocomplete="current-password" required />
+            <div class="err" id="lockErr" role="alert"></div>
+            <button class="hotbtn" type="submit" id="unlockBtn">Unlock</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MANAGE ================= -->
+    <section class="view" id="manage" aria-label="Manage tasks">
+      <div class="tile stats">
+        <div class="glow" aria-hidden="true"></div>
+        <div style="position:relative">
+          <span class="kicker" id="today"></span>
+          <h2 style="font-size:clamp(34px,4vw,52px);line-height:.95;margin-top:8px;letter-spacing:-.04em">Your desk,<br />right now.</h2>
+        </div>
+        <div class="big">
+          <div><b id="nOpen">0</b><span>Open</span></div>
+          <div class="hot"><b id="nToday">0</b><span>Due in 24 h</span></div>
+          <div><b id="nLate">0</b><span>Overdue</span></div>
+          <div><b id="nDone">0</b><span>Done</span></div>
+        </div>
+      </div>
+
+      <div class="tile alt mx">
+        <span class="kicker">Priority matrix · tap to filter</span>
+        <div class="matrix">
+          <div class="q" data-f="do" role="button" tabindex="0"><span>Do now</span><b id="qDo">0</b></div>
+          <div class="q" data-f="plan" role="button" tabindex="0"><span>Plan</span><b id="qPlan">0</b></div>
+          <div class="q" data-f="quick" role="button" tabindex="0"><span>Quick win</span><b id="qQuick">0</b></div>
+          <div class="q" data-f="later" role="button" tabindex="0"><span>Later</span><b id="qLater">0</b></div>
+        </div>
+      </div>
+
+      <div class="tile dn">
+        <span class="kicker">Progress</span>
+        <div class="ring">
+          <svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d1a"/><stop offset=".5" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffc94a"/></linearGradient></defs>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#2c2c2f" stroke-width="14"/>
+            <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)"/>
+          </svg>
+          <b id="pct">0%</b>
+        </div>
+        <div class="legend"><div>Done<b id="lgDone">0</b></div><div>In progress<b id="lgProg">0</b></div><div>New<b id="lgNew">0</b></div></div>
+      </div>
+
+      <div class="tile list">
+        <div class="listhead">
+          <h3 style="font-size:22px">All tasks</h3>
+          <div class="filters" id="filters">
+            <button class="pill on" data-f="open">Open</button>
+            <button class="pill" data-f="do">Do now</button>
+            <button class="pill" data-f="plan">Plan</button>
+            <button class="pill" data-f="quick">Quick win</button>
+            <button class="pill" data-f="later">Later</button>
+            <button class="pill" data-f="done">Done</button>
+            <button class="pill" data-f="all">All</button>
+          </div>
+        </div>
+        <div class="scroll">
+          <table class="tbl">
+            <thead><tr><th>Task</th><th class="hide-sm">From</th><th class="hide-sm">Importance</th><th class="hide-sm">Urgency</th><th>Due</th><th>Status</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty" hidden>Nothing here. Enjoy the quiet.</div>
+      </div>
+
+      <div class="tile alt next">
+        <span class="kicker">Up next</span>
+        <div id="nextList" style="display:grid;gap:10px"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- detail drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Task details" aria-hidden="true">
+  <div class="tile">
+    <button class="close" type="button" id="closeDrawer" aria-label="Close">✕</button>
+    <span class="kicker" id="dQ"></span>
+    <h3 id="dTitle"></h3>
+    <div class="from"><div class="avatar" id="dAv"></div><div><b id="dName"></b><small id="dRole"></small></div></div>
+  </div>
+  <div class="facts">
+    <div><span>Importance</span><b id="dImp"></b></div>
+    <div><span>Urgency</span><b id="dUrg"></b></div>
+    <div><span>Due</span><b id="dDue"></b></div>
+    <div><span>Sent</span><b id="dSent"></b></div>
+  </div>
+  <div class="tile alt"><span class="kicker">Details</span><p class="details" id="dDetails" style="margin-top:10px"></p></div>
+  <div class="tile">
+    <span class="kicker">Status</span>
+    <div class="filters" id="dStatus" style="margin-top:12px"></div>
+    <label class="f" style="margin-top:16px"><span>Notes for yourself</span><textarea class="in" id="dNotes" placeholder="What's next, who to ask…" style="min-height:90px"></textarea></label>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="hotbtn" type="button" id="saveTask" style="height:44px">Save</button></div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const API = (window.TRACKER_API || "").trim()
+  const LOCAL = !API
+  const $ = (s, r = document) => r.querySelector(s)
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)]
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v) } catch { return d } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} },
+    del(k) { try { localStorage.removeItem(k) } catch {} },
+  }
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
+  const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2600) }
+  if (LOCAL) $("#banner").classList.add("on")
+
+  /* ---------- talking to the Google Sheet (or this device, until it's connected) ---------- */
+  async function api(action, body = {}, key) {
+    if (LOCAL) return localApi(action, body, key)
+    if (action === "list") {
+      const r = await fetch(`${API}?action=list&key=${encodeURIComponent(key)}`)
+      return r.json()
+    }
+    // text/plain keeps it a "simple" request, which Google Apps Script accepts from any site
+    const r = await fetch(API, { method: "POST", body: JSON.stringify({ action, ...body, key }) })
+    return r.json()
+  }
+  function localApi(action, body, key) {
+    const tasks = store.get("taskdesk.local", [])
+    const ok = key === store.get("taskdesk.localkey", "demo")
+    if (action === "add") {
+      const t = body.task
+      tasks.push({ ID: "T" + Date.now().toString(36).toUpperCase(), Submitted: stamp(new Date()), Name: t.name, Designation: t.designation, Task: t.task, Details: t.details, Importance: t.importance, Urgency: t.urgency, "Due date": t.dueDate, "Due time": t.dueTime, Status: "New", Notes: "", Updated: stamp(new Date()) })
+      store.set("taskdesk.local", tasks)
+      return { ok: true }
+    }
+    if (action === "unlock") return { ok }
+    if (action === "list") return ok ? { ok: true, tasks } : { ok: false, error: "locked" }
+    if (action === "update") {
+      if (!ok) return { ok: false, error: "locked" }
+      const t = tasks.find((x) => x.ID === body.id); if (!t) return { ok: false }
+      if (body.status) t.Status = body.status
+      if (body.notes != null) t.Notes = body.notes
+      t.Updated = stamp(new Date()); store.set("taskdesk.local", tasks); return { ok: true }
+    }
+    return { ok: false }
+  }
+  const pad = (n) => String(n).padStart(2, "0")
+  const stamp = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+
+  /* ---------- priority ---------- */
+  const RANK = { High: 3, Medium: 2, Low: 1 }
+  function dueAt(t) {
+    const d = t["Due date"]; if (!d) return null
+    const [y, m, day] = d.split("-").map(Number); if (!y) return null
+    const [hh, mm] = (t["Due time"] || "23:59").split(":").map(Number)
+    return new Date(y, m - 1, day, hh || 0, mm || 0)
+  }
+  function quad(t) {
+    const due = dueAt(t)
+    const soon = due && due - Date.now() < 48 * 3600e3
+    const important = RANK[t.Importance] >= 2
+    const urgent = t.Urgency === "High" || soon
+    return important && urgent ? "do" : important ? "plan" : urgent ? "quick" : "later"
+  }
+  const QNAME = { do: "Do now", plan: "Plan", quick: "Quick win", later: "Later" }
+  const QORDER = { do: 0, quick: 1, plan: 2, later: 3 }
+
+  /* ---------- views ---------- */
+  let key = store.get("taskdesk.key", null)
+  function go(view) {
+    if (view === "manage" && !key) view = "lock"
+    $$(".view").forEach((v) => v.classList.toggle("on", v.id === view))
+    $$(".rail [data-go]").forEach((b) => b.toggleAttribute("aria-current", b.dataset.go === (view === "lock" ? "manage" : view)))
+    $$(".rail [data-go]").forEach((b) => b.getAttribute("aria-current") !== null && b.setAttribute("aria-current", "page"))
+    const inside = view === "manage"
+    $("#refreshBtn").hidden = !inside; $("#lockBtn").hidden = !inside; $("#sheetBtn").hidden = !inside || LOCAL
+    if (inside) load()
+    history.replaceState(null, "", view === "submit" ? location.pathname : "#manage")
+  }
+  $$(".rail [data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)))
+
+  /* ---------- send a task ---------- */
+  const form = $("#taskForm")
+  const minDate = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
+  form.dueDate.min = minDate()
+  function liveQuad() {
+    const t = { Importance: form.importance.value, Urgency: form.urgency.value, "Due date": form.dueDate.value, "Due time": form.dueTime.value }
+    const q = quad(t)
+    $$("#liveMatrix .q").forEach((el) => el.classList.toggle("lit", el.dataset.q === q))
+  }
+  form.addEventListener("input", liveQuad); form.addEventListener("change", liveQuad); liveQuad()
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault()
+    const err = $("#formErr"); err.textContent = ""
+    const f = Object.fromEntries(new FormData(form))
+    if (!f.name.trim() || !f.task.trim() || !f.dueDate) {
+      err.textContent = "Please add your name, the task, and a due date."
+      ;(!f.name.trim() ? form.name : !f.task.trim() ? form.task : form.dueDate).focus(); return
+    }
+    const btn = $("#sendBtn"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Sending'
+    try {
+      const r = await api("add", { task: { ...f, name: f.name.trim(), task: f.task.trim() } })
+      if (!r.ok) throw new Error(r.error || "failed")
+      form.hidden = true; $("#done").classList.add("on")
+      $("#doneMsg").textContent = `Thanks, ${f.name.trim().split(" ")[0]} — "${f.task.trim()}" is on the desk, due ${nice(dueAt({ "Due date": f.dueDate, "Due time": f.dueTime }))}.`
+    } catch (x) {
+      err.textContent = "That didn't go through. Check your connection and try again."
+    } finally { btn.disabled = false; btn.textContent = "Send task →" }
+  })
+  $("#another").addEventListener("click", () => {
+    const keep = { name: form.name.value, designation: form.designation.value }
+    form.reset(); form.name.value = keep.name; form.designation.value = keep.designation; form.dueDate.min = minDate()
+    form.hidden = false; $("#done").classList.remove("on"); liveQuad(); form.task.focus()
+  })
+
+  /* ---------- unlock ---------- */
+  $("#lockForm").addEventListener("submit", async (e) => {
+    e.preventDefault()
+    const k = e.target.key.value; const btn = $("#unlockBtn"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>'
+    try {
+      const r = await api("unlock", {}, k)
+      if (!r.ok) { $("#lockErr").textContent = "That passcode isn't right."; return }
+      key = k; store.set("taskdesk.key", k); e.target.reset(); $("#lockErr").textContent = ""; go("manage")
+    } catch { $("#lockErr").textContent = "Couldn't reach the sheet. Try again." }
+    finally { btn.disabled = false; btn.textContent = "Unlock" }
+  })
+  $("#lockBtn").addEventListener("click", () => { key = null; store.del("taskdesk.key"); go("lock"); toast("Locked") })
+
+  /* ---------- manage ---------- */
+  let tasks = [], filter = "open", open = null, sheetUrl = null
+  async function load() {
+    $("#today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
+    try {
+      const r = await api("list", {}, key)
+      if (!r.ok) { key = null; store.del("taskdesk.key"); go("lock"); return }
+      tasks = r.tasks; render()
+    } catch { toast("Couldn't load tasks — check your connection") }
+  }
+  $("#refreshBtn").addEventListener("click", () => { load(); toast("Refreshed") })
+  $("#sheetBtn").addEventListener("click", async () => {
+    if (!sheetUrl) { try { sheetUrl = (await (await fetch(`${API}?action=setup`)).json()).sheet } catch {} }
+    if (sheetUrl) window.open(sheetUrl, "_blank", "noopener")
+  })
+
+  function nice(d) {
+    if (!d) return "—"
+    const today = new Date(); today.setHours(0, 0, 0, 0)
+    const day = new Date(d); day.setHours(0, 0, 0, 0)
+    const diff = Math.round((day - today) / 864e5)
+    const when = diff === 0 ? "today" : diff === 1 ? "tomorrow" : diff === -1 ? "yesterday" : d.toLocaleDateString(undefined, { day: "numeric", month: "short" })
+    return `${when}, ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
+  }
+  const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()
+  const isOpen = (t) => t.Status !== "Done"
+
+  function render() {
+    const open_ = tasks.filter(isOpen)
+    const now = Date.now()
+    const late = open_.filter((t) => { const d = dueAt(t); return d && d < now })
+    const day = open_.filter((t) => { const d = dueAt(t); return d && d >= now && d - now < 864e5 })
+    const done = tasks.filter((t) => !isOpen(t))
+    $("#nOpen").textContent = open_.length; $("#nToday").textContent = day.length; $("#nLate").textContent = late.length; $("#nDone").textContent = done.length
+    const qc = { do: 0, plan: 0, quick: 0, later: 0 }; open_.forEach((t) => qc[quad(t)]++)
+    $("#qDo").textContent = qc.do; $("#qPlan").textContent = qc.plan; $("#qQuick").textContent = qc.quick; $("#qLater").textContent = qc.later
+    $$("#manage .mx .q").forEach((q) => q.classList.toggle("lit", q.dataset.f === "do" && qc.do > 0))
+    $$("#manage .mx .q").forEach((q) => q.classList.toggle("on", q.dataset.f === filter))
+    const pct = tasks.length ? Math.round((done.length / tasks.length) * 100) : 0
+    $("#pct").textContent = pct + "%"; $("#ringArc").style.strokeDashoffset = 314.16 * (1 - pct / 100)
+    $("#lgDone").textContent = done.length; $("#lgProg").textContent = tasks.filter((t) => t.Status === "In progress" || t.Status === "Waiting").length; $("#lgNew").textContent = tasks.filter((t) => t.Status === "New").length
+
+    const sorted = [...tasks].sort((a, b) => (isOpen(b) - isOpen(a)) || (QORDER[quad(a)] - QORDER[quad(b)]) || ((dueAt(a) || Infinity) - (dueAt(b) || Infinity)))
+    const shown = sorted.filter((t) => filter === "all" ? true : filter === "open" ? isOpen(t) : filter === "done" ? !isOpen(t) : isOpen(t) && quad(t) === filter)
+    $("#rows").innerHTML = shown.map((t) => {
+      const d = dueAt(t); const cls = !isOpen(t) || !d ? "" : d < now ? "late" : d - now < 864e5 ? "soon" : ""
+      return `<tr data-id="${esc(t.ID)}" tabindex="0">
+        <td><div class="t">${esc(t.Task)}</div><div class="s"><span class="qtag">${QNAME[quad(t)]}</span></div></td>
+        <td class="hide-sm"><div>${esc(t.Name)}</div><div class="s">${esc(t.Designation)}</div></td>
+        <td class="hide-sm"><span class="lvl ${esc(t.Importance)}"><i></i>${esc(t.Importance)}</span></td>
+        <td class="hide-sm"><span class="lvl ${esc(t.Urgency)}"><i></i>${esc(t.Urgency)}</span></td>
+        <td><span class="due ${cls}">${esc(nice(d))}</span></td>
+        <td><span class="st ${esc((t.Status || "New").replace(/\s/g, ""))}">${esc(t.Status || "New")}</span></td>
+      </tr>`
+    }).join("")
+    $("#empty").hidden = shown.length > 0
+    const next = sorted.filter(isOpen).slice(0, 3)
+    $("#nextList").innerHTML = next.length ? next.map((t) => `<div class="nextcard" data-id="${esc(t.ID)}" tabindex="0"><span class="kicker">${QNAME[quad(t)]}</span><b>${esc(t.Task)}</b><div class="s">${esc(t.Name)} · ${esc(nice(dueAt(t)))}</div></div>`).join("") : `<p style="color:var(--ink-3);margin:0">You're all caught up.</p>`
+  }
+  function setFilter(f) { filter = f; $$("#filters .pill").forEach((p) => p.classList.toggle("on", p.dataset.f === f)); render() }
+  $("#filters").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) setFilter(b.dataset.f) })
+  $$("#manage .mx .q").forEach((q) => { const f = () => setFilter(filter === q.dataset.f ? "open" : q.dataset.f); q.addEventListener("click", f); q.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), f())) })
+  const openFrom = (e) => { const r = e.target.closest("[data-id]"); if (r) show(r.dataset.id) }
+  $("#rows").addEventListener("click", openFrom); $("#nextList").addEventListener("click", openFrom)
+  $("#rows").addEventListener("keydown", (e) => e.key === "Enter" && openFrom(e)); $("#nextList").addEventListener("keydown", (e) => e.key === "Enter" && openFrom(e))
+
+  /* ---------- details ---------- */
+  const STATUSES = ["New", "In progress", "Waiting", "Done"]
+  let pick = "New"
+  function show(id) {
+    const t = tasks.find((x) => x.ID === id); if (!t) return
+    open = t; pick = t.Status || "New"
+    $("#dQ").textContent = QNAME[quad(t)]; $("#dTitle").textContent = t.Task
+    $("#dAv").textContent = initials(t.Name); $("#dName").textContent = t.Name; $("#dRole").textContent = t.Designation || ""
+    $("#dImp").textContent = t.Importance; $("#dUrg").textContent = t.Urgency; $("#dDue").textContent = nice(dueAt(t)); $("#dSent").textContent = t.Submitted || "—"
+    $("#dDetails").textContent = t.Details || "No extra details."
+    $("#dNotes").value = t.Notes || ""
+    $("#dStatus").innerHTML = STATUSES.map((s) => `<button type="button" class="pill ${s === pick ? "on" : ""}" data-s="${s}">${s}</button>`).join("")
+    $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); $("#drawer").setAttribute("aria-hidden", "false"); $("#closeDrawer").focus()
+  }
+  const hide = () => { $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); $("#drawer").setAttribute("aria-hidden", "true"); open = null }
+  $("#closeDrawer").addEventListener("click", hide); $("#scrim").addEventListener("click", hide)
+  document.addEventListener("keydown", (e) => e.key === "Escape" && open && hide())
+  $("#dStatus").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (!b) return; pick = b.dataset.s; $$("#dStatus .pill").forEach((p) => p.classList.toggle("on", p === b)) })
+  $("#saveTask").addEventListener("click", async () => {
+    if (!open) return
+    const btn = $("#saveTask"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>'
+    try {
+      const r = await api("update", { id: open.ID, status: pick, notes: $("#dNotes").value }, key)
+      if (!r.ok) throw 0
+      open.Status = pick; open.Notes = $("#dNotes").value; render(); hide(); toast(pick === "Done" ? "Nice — marked done" : "Saved")
+    } catch { toast("Couldn't save — try again") }
+    finally { btn.disabled = false; btn.textContent = "Save" }
+  })
+
+  /* start */
+  go(location.hash === "#manage" ? "manage" : "submit")
+})()
+</script>
+</body>
+</html>
