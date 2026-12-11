@@ -26,10 +26,68 @@ function sheet_() {
   const sh = ss.getSheets()[0]
   sh.setName(SHEET)
   sh.appendRow(HEADERS)
-  sh.setFrozenRows(1)
-  sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#111111").setFontColor("#ffb24a")
-  sh.setColumnWidth(6, 360)
+  style_(sh)
   return sh
+}
+
+/**
+ * The look of the sheet: a dark header, readable column widths, and colours that
+ * say at a glance what matters — importance and urgency (orange → yellow → grey),
+ * status (New orange, In progress amber, Waiting grey, Done green), overdue due
+ * dates in red, done rows faded. Safe to run again: it replaces its own rules.
+ */
+function style_(sh) {
+  sh = sh || sheet_()
+  const n = HEADERS.length
+  const rows = Math.max(sh.getMaxRows() - 1, 1)
+  sh.setFrozenRows(1)
+  sh.getRange(1, 1, 1, n).setValues([HEADERS])
+    .setFontWeight("bold").setFontColor("#ffb24a").setBackground("#141414")
+    .setFontFamily("Roboto Mono").setVerticalAlignment("middle")
+  sh.setRowHeight(1, 36)
+  const widths = [96, 130, 150, 170, 260, 380, 100, 100, 100, 80, 110, 260, 130]
+  widths.forEach((w, i) => sh.setColumnWidth(i + 1, w))
+  sh.getRange(2, 1, rows, n).setVerticalAlignment("middle").setFontFamily("Roboto")
+  sh.getRange(2, 6, rows, 1).setWrap(true)
+  sh.getRange(2, 12, rows, 1).setWrap(true)
+  sh.getRange(2, 5, rows, 1).setFontWeight("bold")
+  sh.getRange(2, 1, rows, 2).setFontColor("#8a8780")
+  sh.getRange(2, 13, rows, 1).setFontColor("#8a8780")
+  sh.getRange(2, 7, rows, 5).setHorizontalAlignment("center")
+
+  // Status: a dropdown, so it can be changed right here too
+  sh.getRange(2, 11, rows, 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).setAllowInvalid(false).build()
+  )
+  sh.getRange(2, 7, rows, 2).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(LEVELS, true).setAllowInvalid(false).build()
+  )
+
+  // gentle zebra rows
+  sh.getBandings().forEach((b) => b.remove())
+  sh.getRange(1, 1, rows + 1, n).applyRowBanding(SpreadsheetApp.BandingTheme.GREY, true, false)
+  sh.getRange(1, 1, 1, n).setBackground("#141414").setFontColor("#ffb24a")
+
+  const levels = sh.getRange(2, 7, rows, 2) // Importance, Urgency
+  const status = sh.getRange(2, 11, rows, 1)
+  const due = sh.getRange(2, 9, rows, 2)
+  const rule = SpreadsheetApp.newConditionalFormatRule
+  const rules = [
+    // done rows fade back (checked first, so they win)
+    rule().whenFormulaSatisfied('=$K2="Done"').setFontColor("#9a978f").setRanges([sh.getRange(2, 1, rows, 10), sh.getRange(2, 12, rows, 2)]).build(),
+    rule().whenTextEqualTo("Done").setBackground("#2fc77a").setFontColor("#ffffff").setBold(true).setRanges([status]).build(),
+    rule().whenTextEqualTo("New").setBackground("#ff6a1f").setFontColor("#ffffff").setBold(true).setRanges([status]).build(),
+    rule().whenTextEqualTo("In progress").setBackground("#ffb03a").setFontColor("#1a1a1a").setBold(true).setRanges([status]).build(),
+    rule().whenTextEqualTo("Waiting").setBackground("#5a5a5f").setFontColor("#ffffff").setRanges([status]).build(),
+    // overdue and not done: red due date
+    rule().whenFormulaSatisfied('=AND($K2<>"Done",$I2<>"",DATEVALUE($I2)+IFERROR(TIMEVALUE($J2),0.9999)<NOW())').setBackground("#ffe1dc").setFontColor("#d92d20").setBold(true).setRanges([due]).build(),
+    // due within a day: amber
+    rule().whenFormulaSatisfied('=AND($K2<>"Done",$I2<>"",DATEVALUE($I2)+IFERROR(TIMEVALUE($J2),0.9999)-NOW()<1)').setBackground("#fff1d6").setFontColor("#b54708").setRanges([due]).build(),
+    rule().whenTextEqualTo("High").setBackground("#ffe0cc").setFontColor("#c2410c").setBold(true).setRanges([levels]).build(),
+    rule().whenTextEqualTo("Medium").setBackground("#fff4cc").setFontColor("#a16207").setRanges([levels]).build(),
+    rule().whenTextEqualTo("Low").setBackground("#eeeeee").setFontColor("#6b6b6b").setRanges([levels]).build(),
+  ]
+  sh.setConditionalFormatRules(rules)
 }
 
 const json_ = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)
@@ -57,6 +115,10 @@ function doGet(e) {
   if (p.action === "setup") {
     const sh = sheet_()
     return json_({ ok: true, sheet: sh.getParent().getUrl() })
+  }
+  if (p.action === "style") {
+    style_()
+    return json_({ ok: true, styled: true })
   }
   return json_({ ok: true, hello: "Task Tracker" })
 }
